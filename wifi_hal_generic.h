@@ -133,6 +133,7 @@ extern "C"{
 #define WIFI_HAL_UNSUPPORTED        -3
 #define WIFI_HAL_INVALID_ARGUMENTS  -4
 #define WIFI_HAL_INVALID_VALUE      -5
+#define WIFI_HAL_NOT_READY          -6
 
 
 #ifndef RADIO_INDEX_1
