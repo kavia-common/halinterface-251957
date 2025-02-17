@@ -840,7 +840,7 @@ typedef struct {
      CHAR software_version[DEFAULT_DEVICE_FIELD_LEN];
      mac_address_t cm_mac;
      mac_address_t al_1905_mac;
-
+     int colocated_mode; /**< Easymesh agent mode based on controller configuration */
 }__attribute__((packed)) wifi_platform_property_t;
 
 /**
