@@ -413,6 +413,15 @@ typedef struct {
     INT channels_list[MAX_CHANNELS];   /**< List of channels. */
 }__attribute__((packed)) wifi_channels_list_t;
 
+/**
+  * @brief Wi-Fi channel lists per bandwidth.
+  */
+ typedef struct {
+     wifi_channelBandwidth_t chanwidth; /**< The channel bandwidth to which array of channel blocks belongs to */
+     INT num_channels_list; /**< The number of list of channels contained within a given bandwidth */
+     wifi_channels_list_t channels_list[MAX_CHANNELS]; /**< List of channel lists */
+ }__attribute__((packed)) wifi_channels_list_per_bandwidth_t;
+
 #define MAXNUMBEROFTRANSMIPOWERSUPPORTED 21
 
 /**

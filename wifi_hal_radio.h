@@ -40,6 +40,7 @@ typedef enum {
 } wifi_guard_interval_t;
 
 #define MAXNUMSECONDARYCHANNELS     7
+#define MAX_NUM_CHANNELBANDWIDTH_SUPPORTED  6
 
 typedef enum {
     WIFI_EVENT_RADAR_DETECTED,
@@ -136,6 +137,8 @@ typedef struct {
     BOOL amsduEnable;
     UINT DFSTimer;
     char radarDetected[256];
+    BOOL acs_keep_out_reset;
+    wifi_channels_list_per_bandwidth_t channels_per_bandwidth[MAX_NUM_CHANNELBANDWIDTH_SUPPORTED];
     UINT numOperatingClasses;                                            /**< Number of valid operating classes in the array operatingClasses */
     wifi_operating_classes_t operatingClasses[MAXNUMOPERCLASSESPERBAND]; /**< Array of supported Operating classes as per Data elements Schema */
 } __attribute__((packed)) wifi_radio_operationParam_t;
