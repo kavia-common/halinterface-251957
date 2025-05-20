@@ -2732,6 +2732,7 @@ typedef struct {
     UINT  eap_req_timeout;
     UINT  eap_req_retries;
     BOOL  disable_pmksa_caching;
+    wifi_radius_settings_t repurposed_radius;
     char  key_id[32];  // Openflow Tag associated with a PSK.
     union {
         wifi_radius_settings_t  radius;
@@ -2819,6 +2820,14 @@ typedef struct {
     wifi_vap_name_t vap_name;
 } __attribute__((packed)) wifi_postassoc_control_t;
 
+typedef struct { 
+    int speed_tier; //Network Speed Tier 
+} __attribute__((packed)) network_param_config_t;
+
+typedef struct {
+    network_param_config_t npc;
+} __attribute__((packed)) amenities_network_config_t;
+
 typedef enum {
     wifi_vap_mode_ap,
     wifi_vap_mode_sta,
@@ -2874,6 +2883,7 @@ typedef struct {
     wifi_interworking_t interworking;
     wifi_preassoc_control_t preassoc;
     wifi_postassoc_control_t postassoc;
+    amenities_network_config_t am_config; // Connected Building Phase Two
     BOOL    mac_filter_enable;
     wifi_mac_filter_mode_t mac_filter_mode;
     BOOL    sec_changed;                //should not be implemented in the hal
@@ -2890,6 +2900,7 @@ typedef struct {
     BOOL   network_initiated_greylist;
     BOOL   mcast2ucast;                    /**< True if 'multicast to unicast' feature is enabled for this VAP, false otherwise */
     BOOL   connected_building_enabled;
+    BOOL   mdu_enabled;
     wifi_mld_info_ap_t mld_info;
     BOOL   hostap_mgt_frame_ctrl;
     BOOL   mbo_enabled;
@@ -2906,6 +2917,7 @@ typedef struct {
     CHAR                bridge_name[WIFI_BRIDGE_NAME_LEN];
     wifi_vap_mode_t     vap_mode;
     wifi_vap_name_t     repurposed_vap_name;
+    CHAR                repurposed_bridge_name[WIFI_BRIDGE_NAME_LEN];
     union {
         wifi_front_haul_bss_t   bss_info;
         wifi_back_haul_sta_t    sta_info;
