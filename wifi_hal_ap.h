@@ -426,6 +426,27 @@ INT wifi_getWifiTrafficStats(INT apIndex, wifi_trafficStats_t *output_struct); /
 INT wifi_getApAssociatedDevice(INT ap_index, mac_address_t *output_deviceMacAddressArray, UINT maxNumDevices, UINT *output_numDevices);
 #endif
 
+typedef enum {
+    WIFI_REASON_UNSPECIFIED = 1,
+    WIFI_REASON_PREV_AUTH_NOT_VALID = 2,
+    WIFI_REASON_DEAUTH_LEAVING = 3,
+    WIFI_REASON_STA_REQ_ASSOC_WITHOUT_AUTH = 9,
+    WIFI_REASON_MICHAEL_MIC_FAILURE = 14,
+    WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT = 15,
+    WIFI_REASON_AKMP_NOT_VALID = 20,
+    WIFI_REASON_IEEE_802_1X_AUTH_FAILED = 23,
+    WIFI_REASON_INVALID_PMKID = 49
+} wifi_reason_code_t;
+
+typedef enum {
+    WIFI_STATUS_UNSPECIFIED_FAILURE = 1,
+    WIFI_STATUS_AUTH_TIMEOUT = 16,
+    WIFI_STATUS_ASSOC_REJECTED_TEMPORARILY = 30,
+    WIFI_STATUS_ROBUST_MGMT_FRAME_POLICY_VIOLATION = 31,
+    WIFI_STATUS_AKMP_NOT_VALID = 43,
+    WIFI_STATUS_INVALID_PMKID = 53
+} wifi_status_code_t;
+
 /* wifi_factoryResetAP() function */
 /**
 * @brief Restore Access point paramters to default without change other AP nor Radio parameters (No need to reboot wifi)
@@ -1743,6 +1764,30 @@ void wifi_newApAssociatedDevice_callback_register(wifi_newApAssociatedDevice_cal
 *
 */
 typedef INT ( * wifi_apDisassociatedDevice_callback)(INT apIndex, char *MAC, INT event_type);
+  
+/* wifi_device_disassociated_callback() function */
+/**
+* @brief This call back will be invoked in onewifi when new wifi client disassociates from Access Point.
+*
+* @param[in] apIndex          Access Point Index
+* @param[in] src_mac          MAC address of disassociated device
+* @param[in] dest_mac         MAC address of AccessPoint
+* @param[in] frame_type       type of management frame
+* @param[in] event_type       type of disassociation, explicit or due to client inactivity
+*
+* @return The status of the operation
+* @retval RETURN_OK if successful
+* @retval RETURN_ERR if any error is detected
+*
+* @execution Synchronous
+* @sideeffect None
+*
+* @note This function must not suspend and must not invoke any blocking system
+* calls. It should probably just send a message to a driver event handler task.
+*
+*/
+
+typedef INT ( * wifi_device_disassociated_callback)(INT apIndex, char *src_mac,char *dest_mac, INT frame_type, INT event_type);
 /* wifi_stamode_callback() function */
 /**
 * @brief This call back will be invoked for all of these assoc request,reassoc request,eapol frames
@@ -1806,6 +1851,8 @@ typedef INT (*wifi_apMaxClientRejection_callback)(INT apIndex, char *MAC, INT re
 * calls. It should probably just send a message to a driver event handler task.
 *
 */
+typedef INT ( * wifi_apStatusCode_callback)(int apIndex, char *src_mac,char *dest_mac, int frame_type ,int status);
+  
 typedef INT ( * wifi_radiusEapFailure_callback)(INT apIndex, INT failure_reason);
 
 /* wifi_radiusEapFailure_callback_register() function */
@@ -1827,6 +1874,26 @@ typedef INT ( * wifi_radiusEapFailure_callback)(INT apIndex, INT failure_reason)
 */
 
 void wifi_radiusEapFailure_callback_register(wifi_radiusEapFailure_callback callback_proc);
+  
+/* wifi_apStatusCode_callback_register() function */
+/**
+* @brief Callback registration function.
+*
+* @param[in] callback_proc  wifi_apStatusCode_callback_register callback function
+*
+* @return The status of the operation
+* @retval RETURN_OK if successful
+* @retval RETURN_ERR if any error is detected
+*
+* @execution Synchronous
+* @sideeffect None
+*
+* @note This function must not suspend and must not invoke any blocking system
+* calls. It should probably just send a message to a driver event handler task.
+*
+*/
+
+void wifi_apStatusCode_callback_register(wifi_apStatusCode_callback callback_proc);
 /* wifi_ap_stamode_callback_register() function */
 /**
 * @brief Callback registration function.
@@ -1902,6 +1969,35 @@ void wifi_apDisassociatedDevice_callback_register(wifi_apDisassociatedDevice_cal
 typedef INT ( * wifi_apDeAuthEvent_callback)(int ap_index, char *mac, int reason);
 /** @} */  //END OF GROUP WIFI_HAL_TYPES
 
+/**
+ * @addtogroup WIFI_HAL_TYPES
+ * @{
+ */
+/* wifi_device_deauthenticated_callback() function */
+/**
+* @brief This call back will be invoked when DeAuth Event comes from client.
+*
+* @param[in] apIndex          Access Point Index
+* @param[in] src_mac          MAC address of client device
+* @param[in] dest_mac         MAC address of AccessPoint
+* @param[in] frame_type       type of management frame
+* @param[in] reason           type of reason, explicit or due to client inactivity
+*
+* @return The status of the operation
+* @retval RETURN_OK if successful
+* @retval RETURN_ERR if any error is detected
+*
+* @execution Synchronous
+* @sideeffect None
+*
+* @note This function must not suspend and must not invoke any blocking system
+* calls. It should probably just send a message to a driver event handler task.
+*
+*/
+
+typedef INT ( * wifi_device_deauthenticated_callback)(int ap_index, char *src_mac,char *dest_mac, int frame_type, int reason);
+
+/** @} */  //END OF GROUP WIFI_HAL_TYPES
 /**
  * @addtogroup WIFI_HAL_APIS
  * @{
@@ -2015,6 +2111,7 @@ typedef enum
     WIFI_MGMT_FRAME_TYPE_REASSOC_RSP=7,
     WIFI_MGMT_FRAME_TYPE_DISASSOC=8,
     WIFI_MGMT_FRAME_TYPE_ACTION=9,
+    WIFI_MGMT_FRAME_TYPE_AUTH_RSP = 10,
 } wifi_mgmtFrameType_t;
 
 typedef enum
@@ -2796,6 +2893,8 @@ typedef struct {
     wifi_mld_info_ap_t mld_info;
     BOOL   hostap_mgt_frame_ctrl;
     BOOL   mbo_enabled;
+    BOOL   interop_ctrl;
+    UINT   inum_sta;
 } __attribute__((packed)) wifi_front_haul_bss_t;
 
 #define WIFI_BRIDGE_NAME_LEN  32
