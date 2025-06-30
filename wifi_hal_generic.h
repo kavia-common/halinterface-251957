@@ -357,7 +357,7 @@ typedef struct {
     unsigned short           caps;
     unsigned int             beacon_int;
     unsigned int             freq;
-    unsigned char            ie[256];
+    unsigned char            ie[512];
     size_t                   ie_len;
     wifi_security_modes_t    sec_mode;
     wifi_encryption_method_t enc_method;
